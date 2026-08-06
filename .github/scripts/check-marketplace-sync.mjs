@@ -1,21 +1,23 @@
 #!/usr/bin/env node
 /**
- * Verifies the two marketplace manifests stay consistent with each other and
+ * Verifies the three marketplace manifests stay consistent with each other and
  * with each plugin's own plugin.json:
  *
  *   - .claude-plugin/marketplace.json   (Claude Code)
  *   - .github/plugin/marketplace.json   (GitHub Copilot)
+ *   - .codex-plugin/marketplace.json    (OpenAI Codex)
  *   - plugins/<name>/plugin.json        (per-plugin manifest)
  *
  * Both manifests reference each plugin through a pinned source pointing at the
- * last released tag ("v<metadata.version>"): Claude Code uses a git-subdir
- * source (github plugin sources don't support subdirectory paths), while
- * Copilot uses a github source with path. On release, release-please bumps metadata.version and re-pins every source ref to the
- * matching tag in the same pass, via the extra-files entries in
- * release-please-config.json (its generic-json updater rewrites the semver
- * portion of each ref string in place, preserving the "v" prefix).
+ * last released tag ("v<metadata.version>"): Claude Code and Codex use a
+ * git-subdir source (github plugin sources don't support subdirectory paths),
+ * while Copilot uses a github source with path. On release, release-please
+ * bumps metadata.version and re-pins every source ref to the matching tag in
+ * the same pass, via the extra-files entries in release-please-config.json
+ * (its generic-json updater rewrites the semver portion of each ref string in
+ * place, preserving the "v" prefix).
  *
- * A byte-identical diff between the two manifests is impossible by design (the
+ * A byte-identical diff between the manifests is impossible by design (the
  * display fields are ordered differently and Copilot carries a per-plugin
  * version), so this checks the plugin set, the shared display fields and the
  * pinned sources instead.
@@ -28,6 +30,7 @@ import { dirname, join } from "node:path";
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CLAUDE_PATH = ".claude-plugin/marketplace.json";
 const COPILOT_PATH = ".github/plugin/marketplace.json";
+const CODEX_PATH = ".codex-plugin/marketplace.json";
 const REPO = "UI5/plugins-coding-agents";
 
 const read = (rel) => JSON.parse(readFileSync(join(repoRoot, rel), "utf8"));
@@ -57,36 +60,49 @@ const expectedCopilotSource = (name, ref) => ({
 
 const claude = read(CLAUDE_PATH);
 const copilot = read(COPILOT_PATH);
+const codex = read(CODEX_PATH);
 
-// Top-level: both manifests describe the same marketplace.
+// Top-level: all manifests describe the same marketplace.
 if (claude.name !== copilot.name) {
 	fail(`Top-level "name" differs: Claude="${claude.name}" vs Copilot="${copilot.name}"`);
+}
+if (claude.name !== codex.name) {
+	fail(`Top-level "name" differs: Claude="${claude.name}" vs Codex="${codex.name}"`);
 }
 
 const claudeByName = new Map(claude.plugins.map((p) => [p.name, p]));
 const copilotByName = new Map(copilot.plugins.map((p) => [p.name, p]));
+const codexByName = new Map(codex.plugins.map((p) => [p.name, p]));
 
 const claudeNames = [...claudeByName.keys()].sort();
 const copilotNames = [...copilotByName.keys()].sort();
+const codexNames = [...codexByName.keys()].sort();
 if (JSON.stringify(claudeNames) !== JSON.stringify(copilotNames)) {
 	fail(
 		`Plugin sets differ:\n  Claude:  ${claudeNames.join(", ")}\n  Copilot: ${copilotNames.join(", ")}`,
 	);
 }
+if (JSON.stringify(claudeNames) !== JSON.stringify(codexNames)) {
+	fail(
+		`Plugin sets differ:\n  Claude: ${claudeNames.join(", ")}\n  Codex:  ${codexNames.join(", ")}`,
+	);
+}
 
-// Both manifests pin their sources to the tag named after their own
-// metadata.version. Compute each manifest's expected ref independently so a
-// mismatch between the two surfaces as an explicit, readable error.
+// Each manifest pins its sources to the tag named after its own metadata.version.
+// Compute the expected ref per manifest independently so a version drift between
+// them surfaces as an explicit, readable error rather than a silent mismatch.
 const claudeRef = refFor(claude.metadata?.version);
 const copilotRef = refFor(copilot.metadata?.version);
+const codexRef = refFor(codex.metadata?.version);
 
-// Fields that must match across all three sources for every plugin.
+// Fields that must match across all four sources for every plugin.
 const SHARED = ["description", "keywords"];
 
 for (const name of claudeNames) {
 	const c = claudeByName.get(name);
 	const g = copilotByName.get(name);
-	if (!g) continue; // already reported by the set check above
+	const x = codexByName.get(name);
+	if (!g || !x) continue; // already reported by the set check above
 
 	let plugin;
 	try {
@@ -101,6 +117,7 @@ for (const name of claudeNames) {
 			"plugin.json": plugin[field],
 			"claude marketplace": c[field],
 			"copilot marketplace": g[field],
+			"codex marketplace": x[field],
 		};
 		const serialized = Object.fromEntries(
 			Object.entries(values).map(([k, v]) => [k, JSON.stringify(v)]),
@@ -123,17 +140,23 @@ for (const name of claudeNames) {
 		);
 	}
 
-	// The Claude entry must NOT carry a per-plugin version. Claude Code reads the
-	// version from the plugin's own plugin.json, and release-please's recursive
-	// "$..version" jsonpath would silently bump a stray value here.
+	// The Claude and Codex entries must NOT carry a per-plugin version. The
+	// agents read the version from the plugin's own plugin.json, and
+	// release-please's recursive "$..version" jsonpath would silently bump a
+	// stray value here.
 	if (c.version !== undefined) {
 		fail(
 			`"${name}" claude marketplace entry sets version="${c.version}"; remove it (Claude Code reads the version from plugin.json)`,
 		);
 	}
+	if (x.version !== undefined) {
+		fail(
+			`"${name}" codex marketplace entry sets version="${x.version}"; remove it (Codex reads the version from plugin.json)`,
+		);
+	}
 
-	// Both sources must be a GitHub source pinned to the release tag so adding
-	// the marketplace serves the last released state, never the working tree.
+	// All sources must be pinned to the release tag so installing from the
+	// marketplace always serves the last released state, never the working tree.
 	const expectedG = expectedCopilotSource(name, copilotRef);
 	if (JSON.stringify(g.source) !== JSON.stringify(expectedG)) {
 		fail(
@@ -153,9 +176,20 @@ for (const name of claudeNames) {
 				`    (release-please re-pins source.ref on release; set it to "${claudeRef}" to match metadata.version)`,
 		);
 	}
+
+	// Codex uses the same git-subdir source format as Claude Code.
+	const expectedX = expectedClaudeSource(name, codexRef);
+	if (JSON.stringify(x.source) !== JSON.stringify(expectedX)) {
+		fail(
+			`"${name}" codex source differs:\n` +
+				`    actual:   ${JSON.stringify(x.source)}\n` +
+				`    expected: ${JSON.stringify(expectedX)}\n` +
+				`    (release-please re-pins source.ref on release; set it to "${codexRef}" to match metadata.version)`,
+		);
+	}
 }
 
-// metadata.version must agree across both manifests AND the plugins' plugin.json,
+// metadata.version must agree across all manifests AND the plugins' plugin.json,
 // so the displayed marketplace version never drifts from the real plugin versions.
 const pluginVersions = new Set(
 	claudeNames.map((name) => {
@@ -171,6 +205,7 @@ if (pluginVersions.size === 1) {
 	for (const [label, meta] of [
 		["Claude", claude.metadata],
 		["Copilot", copilot.metadata],
+		["Codex", codex.metadata],
 	]) {
 		if (meta?.version !== pluginVersion) {
 			fail(
@@ -178,10 +213,13 @@ if (pluginVersions.size === 1) {
 			);
 		}
 	}
-} else if (claude.metadata?.version !== copilot.metadata?.version) {
-	// Plugins carry mixed versions (unexpected): at minimum the two manifests must agree.
+} else if (
+	claude.metadata?.version !== copilot.metadata?.version ||
+	claude.metadata?.version !== codex.metadata?.version
+) {
+	// Plugins carry mixed versions (unexpected): at minimum all three manifests must agree.
 	fail(
-		`metadata.version differs: Claude="${claude.metadata?.version}" vs Copilot="${copilot.metadata?.version}"`,
+		`metadata.version differs: Claude="${claude.metadata?.version}" vs Copilot="${copilot.metadata?.version}" vs Codex="${codex.metadata?.version}"`,
 	);
 }
 

@@ -113,6 +113,16 @@
                     "type": "json",
                     "path": ".github/plugin/marketplace.json",
                     "jsonpath": "$.plugins[*].source.ref"
+                },
+                {
+                    "type": "json",
+                    "path": ".codex-plugin/marketplace.json",
+                    "jsonpath": "$..version"
+                },
+                {
+                    "type": "json",
+                    "path": ".codex-plugin/marketplace.json",
+                    "jsonpath": "$.plugins[*].source.ref"
                 }
             ]
         }
