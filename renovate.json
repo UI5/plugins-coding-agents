@@ -6,7 +6,7 @@
     "rangeStrategy": "replace",
     "lockFileMaintenance": {
         "enabled": true,
-        "automerge": true,
+        "automerge": false,
         "commitMessagePrefix": "build:",
         "commitMessageAction": "In-range update of npm dependencies",
         "schedule": [
@@ -24,7 +24,7 @@
             "matchDepNames": [
                 "*"
             ],
-            "automerge": true,
+            "automerge": false,
             "commitMessagePrefix": "build(deps-dev):",
             "commitMessageAction": "Bump",
             "schedule": [
@@ -35,7 +35,7 @@
             "matchManagers": [
                 "github-actions"
             ],
-            "automerge": true,
+            "automerge": false,
             "commitMessagePrefix": "ci(github-actions):",
             "commitMessageAction": "Bump",
             "schedule": [
@@ -46,7 +46,7 @@
             "matchPackageNames": [
                 "@ui5/mcp-server"
             ],
-            "automerge": true,
+            "automerge": false,
             "minimumReleaseAge": null,
             "commitMessagePrefix": "deps:",
             "schedule": null
