@@ -93,6 +93,26 @@
                     "type": "json",
                     "path": "plugins/ui5-modernization/.github/plugin/plugin.json",
                     "jsonpath": "$..version"
+                },
+                {
+                    "type": "json",
+                    "path": ".claude-plugin/marketplace.json",
+                    "jsonpath": "$..version"
+                },
+                {
+                    "type": "json",
+                    "path": ".claude-plugin/marketplace.json",
+                    "jsonpath": "$.plugins[*].source.ref"
+                },
+                {
+                    "type": "json",
+                    "path": ".github/plugin/marketplace.json",
+                    "jsonpath": "$..version"
+                },
+                {
+                    "type": "json",
+                    "path": ".github/plugin/marketplace.json",
+                    "jsonpath": "$.plugins[*].source.ref"
                 }
             ]
         }

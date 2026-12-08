@@ -90,3 +90,24 @@ Shipping the new version here is a bit more hands-on. Here's the routine:
 5. Commit **both** changed files — `plugins/external.json` and the regenerated `.github/plugin/marketplace.json` — and open the pull request against [github/awesome-copilot](https://github.com/github/awesome-copilot).
 
 Do check their [contribution guidelines](https://github.com/github/awesome-copilot) before you open the PR. Their repository runs a smoke test that installs each external plugin straight from the pinned ref.
+
+### 4. First-party marketplace (this repository)
+
+On top of the two external marketplaces above, this repository is itself a marketplace, so users can add it directly:
+
+```bash
+claude plugin marketplace add UI5/plugins-coding-agents    # Claude Code
+copilot plugin marketplace add UI5/plugins-coding-agents   # GitHub Copilot
+```
+
+Each agent reads its own manifest at the repository root:
+
+- **Claude Code** — [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json). Each entry uses a `github` source that points at `plugins/<name>` pinned to the last released tag (`ref: "vX.Y.Z"`), so adding the marketplace installs the last released version rather than an in-progress working tree. Entries deliberately carry no `version`; Claude Code reads the version from each plugin's own `plugin.json`.
+- **GitHub Copilot** — [`.github/plugin/marketplace.json`](../.github/plugin/marketplace.json). Each entry uses the same pinned `github` source (`plugins/<name>` at `ref: "vX.Y.Z"`), plus a per-plugin `version` for display before install.
+
+Two things keep these from drifting:
+
+- **release-please** bumps the version strings in both manifests on release, via the `extra-files` entries in [release-please-config.json](../release-please-config.json) (the same `$..version` mechanism used for the `plugin.json` copies). The two manifests are bumped asymmetrically by design: the Claude manifest carries only `metadata.version`, while the Copilot manifest carries `metadata.version` plus a per-plugin `version` for each entry. The recursive `$..version` jsonpath updates whichever `version` keys each file actually has. A second `extra-files` entry per manifest targets `$.plugins[*].source.ref`: release-please's generic-json updater rewrites only the semver portion of each ref string in place, so `"vX.Y.Z"` becomes the new tag while the `v` prefix is preserved. Both the version and the pinned ref therefore move in the release PR itself — there's no follow-up step.
+- **CI** runs [`.github/scripts/check-marketplace-sync.mjs`](../.github/scripts/check-marketplace-sync.mjs) (via `npm run check-marketplaces`), which asserts that the plugin set, descriptions, keywords, versions, and the pinned `source` objects (each must be `plugins/<name>` at `ref: "v<metadata.version>"`) agree across both manifests and each plugin's `plugin.json`. A byte-identical diff isn't possible here because the display fields are ordered differently and Copilot carries a per-plugin version, so the script compares the shared fields instead.
+
+Unlike the external marketplaces, there's nothing to do here on each release — release-please re-pins both manifests to the new tag and keeps the displayed versions current.
