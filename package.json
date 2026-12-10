@@ -37,7 +37,7 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.3",
     "@commitlint/config-conventional": "^21.2.3",
-    "@microsoft/vally-cli": "^0.21.0",
+    "@microsoft/vally-cli": "^0.22.0",
     "husky": "^9.1.7",
     "knip": "^6.41.0",
     "licensee": "^12.0.2",
