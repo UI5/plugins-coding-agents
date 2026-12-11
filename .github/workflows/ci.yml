@@ -70,3 +70,6 @@ jobs:
           done
         done
         exit $failed
+
+    - name: Verify marketplace manifests are in sync
+      run: npm run check-marketplaces

@@ -31,6 +31,30 @@
 | [UI5 Modernization](./plugins/ui5-modernization/README.md) | Autonomous, multi-phase workflow and specialized skills for modernizing UI5 projects by replacing deprecated APIs and eliminating legacy patterns. | [Installation Guide](./plugins/ui5-modernization/README.md#installation) |
 | [UI5 TypeScript Conversion](./plugins/ui5-typescript-conversion/README.md) | Converts JavaScript-based UI5 projects to TypeScript with guided, step-by-step conversion skills. | [Installation Guide](./plugins/ui5-typescript-conversion/README.md#installation) |
 
+## UI5 Marketplace
+
+All plugins in this repository are also available as a first-party marketplace you can add directly, so you can install any of them straight from the source repo.
+
+### Claude Code CLI
+
+```bash
+claude plugin marketplace add UI5/plugins-coding-agents
+claude plugin install ui5@ui5-plugins-official
+claude plugin install ui5-modernization@ui5-plugins-official
+claude plugin install ui5-typescript-conversion@ui5-plugins-official
+```
+
+### GitHub Copilot CLI
+
+```bash
+copilot plugin marketplace add UI5/plugins-coding-agents
+copilot plugin install ui5@ui5-plugins-official
+copilot plugin install ui5-modernization@ui5-plugins-official
+copilot plugin install ui5-typescript-conversion@ui5-plugins-official
+```
+
+> The plugins also remain available through the Anthropic (`claude-plugins-official`) and GitHub Copilot (`awesome-copilot`) marketplaces — see each plugin's installation guide.
+
 ## Further Information
 
 - [Claude Code Docs](https://code.claude.com/docs/)

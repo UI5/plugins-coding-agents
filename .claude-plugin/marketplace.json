@@ -1,0 +1,98 @@
+{
+    "name": "ui5-plugins-official",
+    "owner": {
+        "name": "SAP SE",
+        "email": "openui5@sap.com",
+        "url": "https://www.sap.com"
+    },
+    "metadata": {
+        "description": "Official UI5 (SAPUI5/OpenUI5) plugins for coding agents.",
+        "version": "0.1.9"
+    },
+    "plugins": [
+        {
+            "name": "ui5",
+            "source": {
+                "source": "github",
+                "repo": "UI5/plugins-coding-agents",
+                "path": "plugins/ui5",
+                "ref": "v0.1.9"
+            },
+            "description": "SAPUI5 / OpenUI5 plugin for coding agents. Creates and validates UI5 projects, accesses API documentation, runs UI5 linter, retrieves development guidelines and best practices for UI5 development.",
+            "author": {
+                "name": "SAP SE",
+                "url": "https://www.sap.com"
+            },
+            "homepage": "https://github.com/UI5/plugins-coding-agents",
+            "repository": "https://github.com/UI5/plugins-coding-agents",
+            "license": "Apache-2.0",
+            "category": "UI5",
+            "keywords": [
+                "sap",
+                "ui5",
+                "sapui5",
+                "openui5",
+                "opa5",
+                "qunit",
+                "plugin",
+                "linter",
+                "api-documentation",
+                "development-guidelines",
+                "best-practices"
+            ]
+        },
+        {
+            "name": "ui5-modernization",
+            "source": {
+                "source": "github",
+                "repo": "UI5/plugins-coding-agents",
+                "path": "plugins/ui5-modernization",
+                "ref": "v0.1.9"
+            },
+            "description": "Complete UI5 modernization toolkit with workflow and specialized fix patterns for modernizing SAPUI5/OpenUI5 applications",
+            "author": {
+                "name": "SAP SE",
+                "url": "https://www.sap.com"
+            },
+            "homepage": "https://github.com/UI5/plugins-coding-agents",
+            "repository": "https://github.com/UI5/plugins-coding-agents",
+            "license": "Apache-2.0",
+            "category": "UI5",
+            "keywords": [
+                "ui5",
+                "sapui5",
+                "openui5",
+                "modernization",
+                "linter",
+                "upgrade"
+            ]
+        },
+        {
+            "name": "ui5-typescript-conversion",
+            "source": {
+                "source": "github",
+                "repo": "UI5/plugins-coding-agents",
+                "path": "plugins/ui5-typescript-conversion",
+                "ref": "v0.1.9"
+            },
+            "description": "SAPUI5 / OpenUI5 plugin for coding agents. Converts JavaScript-based UI5 projects to TypeScript.",
+            "author": {
+                "name": "SAP SE",
+                "url": "https://www.sap.com"
+            },
+            "homepage": "https://github.com/UI5/plugins-coding-agents",
+            "repository": "https://github.com/UI5/plugins-coding-agents",
+            "license": "Apache-2.0",
+            "category": "UI5",
+            "keywords": [
+                "sap",
+                "ui5",
+                "sapui5",
+                "openui5",
+                "plugin",
+                "typescript",
+                "conversion"
+            ]
+        }
+    ]
+}
