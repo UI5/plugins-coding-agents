@@ -54,6 +54,14 @@
         },
         {
             "matchPackageNames": [
+                "chrome-devtools-mcp"
+            ],
+            "automerge": false,
+            "commitMessagePrefix": "deps:",
+            "schedule": null
+        },
+        {
+            "matchPackageNames": [
                 "node",
                 "npm"
             ],
@@ -70,6 +78,17 @@
                 "@ui5/mcp-server@(?<currentValue>[^\"]+)"
             ],
             "depNameTemplate": "@ui5/mcp-server",
+            "datasourceTemplate": "npm"
+        },
+        {
+            "customType": "regex",
+            "managerFilePatterns": [
+                "/plugins/ui5-modernization/\\.mcp\\.json/"
+            ],
+            "matchStrings": [
+                "chrome-devtools-mcp@(?<currentValue>[^\"]+)"
+            ],
+            "depNameTemplate": "chrome-devtools-mcp",
             "datasourceTemplate": "npm"
         }
     ]
