@@ -7,10 +7,10 @@
  *   - .github/plugin/marketplace.json   (GitHub Copilot)
  *   - plugins/<name>/plugin.json        (per-plugin manifest)
  *
- * Both manifests reference each plugin through a pinned GitHub source that
- * points at the last released tag ("v<metadata.version>"), so a freshly added
- * marketplace never serves an unreleased working-tree state. On release,
- * release-please bumps metadata.version and re-pins every source ref to the
+ * Both manifests reference each plugin through a pinned source pointing at the
+ * last released tag ("v<metadata.version>"): Claude Code uses a git-subdir
+ * source (github plugin sources don't support subdirectory paths), while
+ * Copilot uses a github source with path. On release, release-please bumps metadata.version and re-pins every source ref to the
  * matching tag in the same pass, via the extra-files entries in
  * release-please-config.json (its generic-json updater rewrites the semver
  * portion of each ref string in place, preserving the "v" prefix).
@@ -39,9 +39,16 @@ const fail = (msg) => errors.push(msg);
 // marketplace's own metadata.version so there is a single source of truth.
 const refFor = (version) => `v${version}`;
 
-// Both manifests describe a plugin's source identically: a GitHub source
-// pinned to the release tag.
-const expectedSource = (name, ref) => ({
+// Copilot uses a github source with path; Claude Code uses git-subdir (github
+// plugin sources don't support path).
+const expectedClaudeSource = (name, ref) => ({
+	source: "git-subdir",
+	url: REPO,
+	path: `plugins/${name}`,
+	ref,
+});
+
+const expectedCopilotSource = (name, ref) => ({
 	source: "github",
 	repo: REPO,
 	path: `plugins/${name}`,
@@ -52,12 +59,8 @@ const claude = read(CLAUDE_PATH);
 const copilot = read(COPILOT_PATH);
 
 // Top-level: both manifests describe the same marketplace.
-for (const key of ["name"]) {
-	if (claude[key] !== copilot[key]) {
-		fail(
-			`Top-level "${key}" differs: Claude="${claude[key]}" vs Copilot="${copilot[key]}"`,
-		);
-	}
+if (claude.name !== copilot.name) {
+	fail(`Top-level "name" differs: Claude="${claude.name}" vs Copilot="${copilot.name}"`);
 }
 
 const claudeByName = new Map(claude.plugins.map((p) => [p.name, p]));
@@ -131,7 +134,7 @@ for (const name of claudeNames) {
 
 	// Both sources must be a GitHub source pinned to the release tag so adding
 	// the marketplace serves the last released state, never the working tree.
-	const expectedG = expectedSource(name, copilotRef);
+	const expectedG = expectedCopilotSource(name, copilotRef);
 	if (JSON.stringify(g.source) !== JSON.stringify(expectedG)) {
 		fail(
 			`"${name}" copilot source differs:\n` +
@@ -141,7 +144,7 @@ for (const name of claudeNames) {
 		);
 	}
 
-	const expectedC = expectedSource(name, claudeRef);
+	const expectedC = expectedClaudeSource(name, claudeRef);
 	if (JSON.stringify(c.source) !== JSON.stringify(expectedC)) {
 		fail(
 			`"${name}" claude source differs:\n` +

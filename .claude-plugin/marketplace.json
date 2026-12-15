@@ -13,8 +13,8 @@
         {
             "name": "ui5",
             "source": {
-                "source": "github",
-                "repo": "UI5/plugins-coding-agents",
+                "source": "git-subdir",
+                "url": "UI5/plugins-coding-agents",
                 "path": "plugins/ui5",
                 "ref": "v0.1.9"
             },
@@ -44,8 +44,8 @@
         {
             "name": "ui5-modernization",
             "source": {
-                "source": "github",
-                "repo": "UI5/plugins-coding-agents",
+                "source": "git-subdir",
+                "url": "UI5/plugins-coding-agents",
                 "path": "plugins/ui5-modernization",
                 "ref": "v0.1.9"
             },
@@ -70,8 +70,8 @@
         {
             "name": "ui5-typescript-conversion",
             "source": {
-                "source": "github",
-                "repo": "UI5/plugins-coding-agents",
+                "source": "git-subdir",
+                "url": "UI5/plugins-coding-agents",
                 "path": "plugins/ui5-typescript-conversion",
                 "ref": "v0.1.9"
             },
