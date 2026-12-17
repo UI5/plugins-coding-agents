@@ -13,17 +13,9 @@ This plugin provides:
 
 ## Installation
 
-### Claude Code CLI
+### Claude Code (Anthropic Directory)
 
-```bash
-claude plugin install ui5-modernization@claude-plugins-official
-```
-
-Use the `/plugin` command if you already started an interactive Claude Code CLI session.
-
-```bash
-/plugin install ui5-modernization@claude-plugins-official
-```
+Install from the [Anthropic Directory](https://claude.ai/customize/plugins/id/99cb9c84-ad49-45c1-88a3-7a49ddcbc388%40anthropic-plugin-directory) on claude.ai. Once added to your account, Claude Code loads it automatically in every session.
 
 ### GitHub Copilot CLI
 
