@@ -37,6 +37,20 @@ Use the `/plugin` command if you already started an interactive GitHub Copilot C
 /plugin install ui5-modernization@awesome-copilot
 ```
 
+### First-Party Marketplace
+
+You can also add this repository directly as a marketplace and install from it:
+
+```bash
+# Claude Code
+claude plugin marketplace add UI5/plugins-coding-agents
+claude plugin install ui5-modernization@ui5-plugins-official
+
+# GitHub Copilot
+copilot plugin marketplace add UI5/plugins-coding-agents
+copilot plugin install ui5-modernization@ui5-plugins-official
+```
+
 ### Installing Skills Only
 
 If your coding agent doesn't support plugins, install the skills directly using the [skills](https://www.npmjs.com/package/skills) package:
