@@ -113,6 +113,8 @@ This MCP is installed separately from the plugin, so the user must install it th
 
 If the user cannot or does not want to install one, offer to switch to **manual mode** instead of blocking.
 
+**Scope: use the browser MCP only to run and verify tests** — navigate to the test-runner URL, wait for the suite, and read console/network/results. Not for general browsing, scraping, or navigation unrelated to the test run. It was installed to verify tests, not to grant open-ended browser access; keeping it narrow keeps the run predictable. If you think you need the browser for anything else, fall back to the linter and file tools.
+
 ### Build & test commands
 
 Read `references/build-and-test-commands.md`. For npm/browser-driven projects in full/half autonomous, a browser debugging MCP must be connected — this is handled by the "Browser debugging MCP gate" above (user installs it; agent verifies). Maven projects with a self-contained headless test command, and manual mode, need no MCP.
@@ -260,6 +262,7 @@ Sub-agent instructions:
 4. On pass → report `✅ TESTS OK`
 5. On fail → analyze, attempt minimal fix (broken import/path/assertion only — never modernize code), re-run. Stop after 3 retries or 1 failed debug.
 6. **Scope constraint:** Only fix failing tests caused by current phase. Never apply other-phase modernizations.
+7. **Browser MCP is for running and verifying tests only** — navigate to the test-runner URL and read console/network/results. Do not use it for general browsing or any navigation unrelated to the test run.
 
 After return: ✅ → proceed. ❌ → print summary, ask user.
 
