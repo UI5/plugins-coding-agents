@@ -6,17 +6,9 @@
 
 ## Installation
 
-### Claude Code CLI
+### Claude Code (Anthropic Directory)
 
-```bash
-claude plugin install ui5-typescript-conversion@claude-plugins-official
-```
-
-Use the `/plugin` command if you already started an interactive Claude Code CLI session.
-
-```bash
-/plugin install ui5-typescript-conversion@claude-plugins-official
-```
+Install from the [Anthropic Directory](https://claude.ai/customize/plugins/id/013662be-2a03-43a3-b591-828f0f163ba2%40anthropic-plugin-directory) on claude.ai. Once added to your account, Claude Code loads it automatically in every session.
 
 ### GitHub Copilot CLI
 
