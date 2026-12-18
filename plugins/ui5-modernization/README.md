@@ -43,6 +43,19 @@ copilot plugin marketplace add UI5/plugins-coding-agents
 copilot plugin install ui5-modernization@ui5-plugins-official
 ```
 
+### OpenAI Codex CLI
+
+```bash
+codex plugin marketplace add UI5/plugins-coding-agents
+codex plugin add ui5-modernization@ui5-plugins-official
+```
+
+In an interactive OpenAI Codex CLI session, use `/plugins` to browse and install plugins from the configured marketplace.
+
+```text
+/plugins
+```
+
 ### Installing Skills Only
 
 If your coding agent doesn't support plugins, install the skills directly using the [skills](https://www.npmjs.com/package/skills) package:
