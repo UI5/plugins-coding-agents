@@ -6,14 +6,18 @@ This reference contains the full details for detecting project type, setting up 
 
 ## General Prerequisites
 
-### Chrome DevTools MCP
+### Browser debugging MCP
 
-The Chrome DevTools MCP server must be available for browser-based test verification. It is used to:
+A browser debugging MCP (console + network access) is required for browser-based test verification in **full and half autonomous** modes **on npm / browser-driven projects** — manual mode does not use it, and neither does the self-contained Maven headless command in §1.3 (that drives Chrome through chromedriver and reads `target/surefire-reports/`, so no MCP is involved). It is used to:
 - Navigate to test runner URLs after the dev server starts
-- Observe test results in the browser (pass/fail counts, error messages)
+- Observe test results in the browser (pass/fail counts, error messages, console output)
 - Take screenshots of test failures for debugging
 
-If Chrome DevTools MCP is not connected, install it using the `/install-mcps` skill before proceeding. The agent needs browser access for verification gates.
+Either of these works:
+- **Chrome DevTools MCP** (`chrome-devtools-mcp`) — Chrome/Chromium. Recommended default.
+- **Playwright MCP** (`@playwright/mcp`) — Chrome, Firefox, WebKit, or Edge (select with `--browser`). Use if you need a non-Chrome browser. Note the browser choice applies to this browser-driven path; the Maven harness always runs Chrome.
+
+**This MCP is installed separately from the plugin** — the user installs it themselves (via the `/install-mcps` skill, or by adding a server to their own MCP config). The `modernize-ui5-app` skill handles this in its Phase 0 "Browser debugging MCP gate": for npm/browser-driven projects it prompts the user to install one and verifies the tools are connected before any test gate runs. By the time you reach a verification gate on such a project, the MCP is already connected.
 
 ---
 

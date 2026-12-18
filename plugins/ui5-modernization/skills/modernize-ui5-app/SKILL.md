@@ -89,9 +89,33 @@ If the prompt contains "Do not ask for confirmation" or similar: skip mode selec
 
 Save mode. Do not re-ask between phases.
 
+### Browser debugging MCP gate (full / half autonomous, npm/browser-driven projects only)
+
+**Skip this gate entirely when:**
+- The mode is **manual** — manual mode runs no tests and needs no browser.
+- The project is **Maven with a self-contained headless test command** (`pom.xml` present, §1.3 of `references/build-and-test-commands.md` applies). That command drives Chrome through chromedriver and reads results from `target/surefire-reports/` — it never calls an MCP. Requiring one here would make the user install a tool the gate won't touch.
+
+So this gate matters for **npm / browser-driven projects** in full or half autonomous mode: there, the verification gate navigates to the test-runner URL in a real browser and reads the browser's console and network activity to judge pass/fail. That needs a **browser debugging MCP** that exposes console and network access. Any of the following works — pick one:
+
+| MCP | Package | Browsers | Notes |
+|-----|---------|----------|-------|
+| **Chrome DevTools MCP** (recommended) | `chrome-devtools-mcp` | Chrome / Chromium | Console, network, performance tracing, screenshots. |
+| **Playwright MCP** | `@playwright/mcp` | Chrome, Firefox, WebKit, Edge | `browser_console_messages` + network tools; select browser with `--browser firefox` (or `chrome`/`webkit`/`msedge`). Use this if you need Firefox or WebKit. |
+
+This MCP is installed separately from the plugin, so the user must install it themselves before modernization can start.
+
+1. Tell the user this mode needs a browser debugging MCP (console + network access) and that one is not included with the plugin. Ask them to install one, either:
+   - via the `/install-mcps` skill, or
+   - by adding a server to their own MCP config, e.g. `npx -y chrome-devtools-mcp@latest` (Chrome DevTools MCP) or `npx -y @playwright/mcp@latest` (Playwright MCP; add `--browser firefox` for Firefox).
+2. **Wait for the user to confirm** they have installed one.
+3. **Verify it is actually connected** before continuing — call `WaitForMcpServers` for the server they installed and/or confirm its tools are present in the tool list (e.g. `chrome-devtools` tools, or Playwright's `browser_*` tools). Do **not** start Phase 1 until the tools are available.
+4. Proceed to Phase 1 only once **both** are true: the user confirmed **and** a browser debugging MCP is connected.
+
+If the user cannot or does not want to install one, offer to switch to **manual mode** instead of blocking.
+
 ### Build & test commands
 
-Read `references/build-and-test-commands.md`. Chrome DevTools MCP must be connected (install via `/install-mcps` if needed).
+Read `references/build-and-test-commands.md`. For npm/browser-driven projects in full/half autonomous, a browser debugging MCP must be connected — this is handled by the "Browser debugging MCP gate" above (user installs it; agent verifies). Maven projects with a self-contained headless test command, and manual mode, need no MCP.
 
 - **`pom.xml` exists** → Maven. Use §1.3 (`mvn clean verify -P execute.qunit ...`) for gates.
 - **No `pom.xml`** → npm. Use `package.json` scripts. Fallback: `npx @ui5/linter --details`.
