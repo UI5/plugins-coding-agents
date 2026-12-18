@@ -47,11 +47,31 @@ Set `APP_ROOT` to the resolved absolute path.
 Before touching any files, secure a rollback point.
 
 **If git repository detected:**
+
+First check whether there is uncommitted work:
 ```bash
 cd $APP_ROOT
+git status --porcelain
+```
+
+If the tree is already clean (no output), nothing needs stashing — proceed to §3.
+
+If there IS uncommitted work, the stash-based rollback point will move the
+user's changes out of the working tree. **Ask the user first** before
+stashing — e.g. "You have uncommitted changes. I'd like to stash them to
+secure a rollback point and restore them when the migration finishes. OK to
+proceed?" Do not stash without consent; if the user declines, offer to let
+them commit/stash manually, or to continue without a stash-based rollback
+point (the no-git backup in the next block still applies to the known test
+files).
+
+On consent:
+```bash
 git stash push -m "modernize-flp-sandbox: pre-migration backup $(date +%Y%m%d-%H%M%S)"
 ```
-Save the stash ref for rollback. If nothing to stash, the tree is already clean.
+Record the exact stash ref printed (e.g. `stash@{0}`) as `PRE_MIGRATION_STASH`.
+This stash holds the user's own pre-migration work and **must be restored
+whether the migration succeeds (§7) or fails (§10)** — never leave it buried.
 
 **If no git repository:**
 ```bash
@@ -278,6 +298,29 @@ Probes: P1 = `startMyAppInAFrame` flag, P2 = `iStartMyAppInAFrame` helper, P3 = 
 
 → [`references/operations.md` §6l](references/operations.md#6l-flp-shell-feature-tests-detection-ask)
 
+## 7. Restore Pre-Migration Work (on success)
+
+Reached only when §6 completed without jumping to ROLLBACK (§10).
+
+If a `PRE_MIGRATION_STASH` was recorded in §2, the user's own uncommitted
+work is still stashed and must be reapplied now — the migration's own writes
+stay in the working tree:
+```bash
+cd $APP_ROOT
+git stash pop
+```
+
+- **Clean pop:** the user's work and the migration's changes now coexist in
+  the working tree. Note this in the report.
+- **Merge conflict:** `git stash pop` leaves the stash intact and marks
+  conflicts. Do NOT drop the stash. Stop and tell the user their
+  pre-migration changes conflict with the migration's edits, report the
+  conflicted paths, and point them at `PRE_MIGRATION_STASH` so they can
+  resolve manually. Never discard their work to force a clean tree.
+
+If no `PRE_MIGRATION_STASH` was recorded (clean tree in §2, or user declined),
+there is nothing to restore — proceed to §8.
+
 ## 8. Report
 
 Always emit the Gap-Report:
@@ -349,7 +392,13 @@ cp $APP_ROOT/webapp/test/fioriSandboxAppConfig.json $APP_ROOT/webapp/test/.migra
 ```
 
 **Restore:**
-- Git: `git checkout -- webapp/test/ && git stash pop`
+- Git: discard the migration's partial writes, then restore the user's work:
+  ```bash
+  git checkout -- webapp/test/
+  ```
+  If a `PRE_MIGRATION_STASH` was recorded in §2, follow with `git stash pop`
+  to reapply the user's pre-migration work. If none was recorded (clean tree,
+  or the user declined to stash), there is nothing to pop — skip it.
 - No git: `cp $APP_ROOT/webapp/test/.migration-backup/* $APP_ROOT/webapp/test/`
 
 Emit Gap-Report with status FAILED.
