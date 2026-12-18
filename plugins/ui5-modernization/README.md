@@ -200,16 +200,21 @@ Before using this plugin, ensure you have:
 1. **Node.js Version v20.11.0, v22.0.0, or higher**
 2. **OpenUI5/SAPUI5 application** with `ui5.yaml` in project root (required for linter)
 3. **Git repository** with clean working directory
-4. **Chrome DevTools MCP** (optional) — only needed for automated test verification in full/half autonomous modes
+4. **Browser debugging MCP** (optional, user-installed) — only needed for automated test verification in full/half autonomous modes on npm / browser-driven projects. You install it separately (see below).
 
-## Chrome DevTools MCP Integration
+## Browser Debugging MCP Integration
 
-This plugin leverages the [Chrome DevTools MCP](https://www.npmjs.com/package/chrome-devtools-mcp) server for browser-based test verification and debugging. The MCP server is configured in `.mcp.json` and provides:
+On **npm / browser-driven projects**, full and half autonomous verification runs QUnit and OPA5 tests in a real browser and reads the browser's console and network activity to judge results. This needs a **browser debugging MCP** (console + network access), installed separately from the plugin. Either of these works:
+
+- **[Chrome DevTools MCP](https://www.npmjs.com/package/chrome-devtools-mcp)** (`chrome-devtools-mcp`) — Chrome/Chromium. Recommended default.
+- **[Playwright MCP](https://www.npmjs.com/package/@playwright/mcp)** (`@playwright/mcp`) — Chrome, Firefox, WebKit, or Edge (select with `--browser firefox`/`chrome`/`webkit`/`msedge`). Use this if you need a non-Chrome browser.
+
+Both provide:
 
 - **Automated test execution** — Run QUnit and OPA5 tests in a real browser during full/half autonomous verification modes
-- **Page inspection** — Take accessibility snapshots, capture screenshots, and read console output to verify OpenUI5/SAPUI5 app behavior after modernization
+- **Page inspection** — Read console output and network requests, capture screenshots, and inspect the DOM to verify OpenUI5/SAPUI5 app behavior after modernization
 
-The Chrome DevTools MCP is optional — it is only used when running in full or half autonomous verification mode. The manual mode does not require it.
+You install the MCP yourself — either via the `/install-mcps` skill or by adding a server (`npx -y chrome-devtools-mcp@latest`, or `npx -y @playwright/mcp@latest`) to your own MCP config. For an npm/browser-driven project in full or half autonomous mode, the modernization skill prompts you to install one and verifies it is connected before starting. **Maven projects** run their tests headlessly via chromedriver (no MCP involved), and **manual mode** does not require an MCP at all.
 
 ## Troubleshooting
 
