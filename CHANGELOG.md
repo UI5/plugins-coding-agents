@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.11](https://github.com/UI5/plugins-coding-agents/compare/v0.1.10...v0.1.11) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ui5-typescript-conversion:** Remove empty .mcp.json file ([#188](https://github.com/UI5/plugins-coding-agents/issues/188)) ([31c349a](https://github.com/UI5/plugins-coding-agents/commit/31c349a748b8750acde06fafbdd1cdfa5f7e54ba))
+
 ## [0.1.10](https://github.com/UI5/plugins-coding-agents/compare/v0.1.9...v0.1.10) (2026-12-21)
 
 
