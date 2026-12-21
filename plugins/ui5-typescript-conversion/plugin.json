@@ -1,7 +1,7 @@
 {
     "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
     "name": "ui5-typescript-conversion",
-    "version": "0.1.9",
+    "version": "0.1.10",
     "description": "SAPUI5 / OpenUI5 plugin for coding agents. Converts JavaScript-based UI5 projects to TypeScript.",
     "author": {
         "name": "SAP SE"

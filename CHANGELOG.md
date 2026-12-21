@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.1.10](https://github.com/UI5/plugins-coding-agents/compare/v0.1.9...v0.1.10) (2026-12-21)
+
+
+### Features
+
+* Adapt to agent-plugin spec while keeping Claude Code support ([#165](https://github.com/UI5/plugins-coding-agents/issues/165)) ([ea5bd97](https://github.com/UI5/plugins-coding-agents/commit/ea5bd97879fdc3e0b9e2b351413d7621cb3521d5))
+* Add first-party UI5 marketplace for Claude Code and GitHub Copilot ([#175](https://github.com/UI5/plugins-coding-agents/issues/175)) ([b2675dc](https://github.com/UI5/plugins-coding-agents/commit/b2675dc741d474d1a7cdb09f034e76682b897b38))
+* Add OpenAI Codex marketplace support ([#122](https://github.com/UI5/plugins-coding-agents/issues/122)) ([c27e878](https://github.com/UI5/plugins-coding-agents/commit/c27e8785071c9af89961279e3cb6544ae0a6f12f))
+* **ui5:** Add ui5-design-advisor skill for control selection guidance ([#129](https://github.com/UI5/plugins-coding-agents/issues/129)) ([2bab38d](https://github.com/UI5/plugins-coding-agents/commit/2bab38df88951e8712f864238eb43284cb3149c7))
+
+
+### Bug Fixes
+
+* **ui5-modernization:** Pin version of chrome-devtools-mcp ([#176](https://github.com/UI5/plugins-coding-agents/issues/176)) ([b62e4fa](https://github.com/UI5/plugins-coding-agents/commit/b62e4faa51427cf1a379f27ec4de26d1de277cb7))
+* **ui5-modernization:** Restore stashed work after successful FLP sandbox migration ([#180](https://github.com/UI5/plugins-coding-agents/issues/180)) ([664eafb](https://github.com/UI5/plugins-coding-agents/commit/664eafbc8bd8f782a03af73a8255d6505a4582ca))
+
+
+### Dependencies
+
+* Bump dependency @ui5/mcp-server to v0.3.3 ([#161](https://github.com/UI5/plugins-coding-agents/issues/161)) ([0c6599a](https://github.com/UI5/plugins-coding-agents/commit/0c6599ab8b0b7335a39d3504831bfff41b3c7400))
+* Bump dependency chrome-devtools-mcp to v1.17.0 ([#182](https://github.com/UI5/plugins-coding-agents/issues/182)) ([f8a44e7](https://github.com/UI5/plugins-coding-agents/commit/f8a44e777ce10d54d9d72ec23396bd1d7b843d52))
+
 ## [0.1.9](https://github.com/UI5/plugins-coding-agents/compare/v0.1.8...v0.1.9) (2026-10-16)
 
 
